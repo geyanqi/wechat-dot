@@ -51,7 +51,11 @@ def main():
     except ValueError:
         parser.error("BOWXT_BASE_URL must be an HTTP(S) URL without credentials, query or fragment")
 
-    bowxt = Bowxt(base_url, consumer)
+    proxy_token = os.environ.get("BOWXT_PROXY_TOKEN", "").strip()
+    if proxy_token and base.scheme != "https":
+        parser.error("BOWXT_PROXY_TOKEN requires an HTTPS BOWXT_BASE_URL")
+
+    bowxt = Bowxt(base_url, consumer, proxy_token=proxy_token)
     group_verified = False
     try:
         while True:

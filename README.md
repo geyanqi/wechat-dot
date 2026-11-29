@@ -11,6 +11,14 @@
 
 [wechat-selkies](https://github.com/nickrunning/wechat-selkies) 也可以托管已登录的微信桌面。它的 Pelorus API 可操作窗口、读取可见消息及发送，适合按需操作。自动回复这版使用 Bowxt 的群 `@` 事件、持久化进度和发送确认。
 
+## sandbox 不能登录微信时
+
+把 Bowxt 放在能运行并授权微信的环境里，把本仓库的工作进程放在 sandbox。工作进程只需要出站访问 Bowxt 和 `api.openai.com`，微信登录状态留在 Bowxt 的持久卷里。
+
+优先用私网或 SSH 转发连接 Bowxt。如果 sandbox 只能访问 HTTPS，`BOWXT_BASE_URL` 可指向你在 Bowxt 前配置的 HTTPS 鉴权网关，并通过 `BOWXT_PROXY_TOKEN` 注入网关要求的 Bearer 密钥。网关负责验证密钥，只转发工作进程需要的 API。微信桌面和原生 Bowxt 端口保持私有。
+
+将 `OPENAI_API_KEY`、`BOWXT_BASE_URL`、`WECHAT_CHAT_ID` 和 `WECHAT_SEND_ENABLED` 配在 sandbox 的部署环境里，以仓库的 `Dockerfile` 启动常驻进程。已有 Docker 主机也可以执行 `docker build -t wechat-dot .`，再用 `docker run -d --restart unless-stopped --env-file .env wechat-dot` 启动。
+
 ## 云端启动
 
 1. 在云环境克隆仓库，用 `cp .env.example .env` 创建本地配置。真实 `OPENAI_API_KEY` 可以通过部署平台的 Secret 注入，或者只在云机器的 `.env` 中填写。`BOWXT_MY_NAMES` 填机器人在测试群里被 `@` 时显示的名字。
@@ -42,6 +50,7 @@ Compose 使用 Bowxt 验证过的微信 Linux 4.1.1.8。下载地址来自第三
 | `OPENAI_API_KEY` | OpenAI API 密钥 |
 | `OPENAI_MODEL` | 模型 ID，默认 `gpt-4.1-mini` |
 | `BOWXT_BASE_URL` | 在线 Bowxt 私网地址，原生启动默认 `http://127.0.0.1:8787` |
+| `BOWXT_PROXY_TOKEN` | 可选的 HTTPS 网关 Bearer 密钥，由网关校验 |
 | `BOWXT_CONSUMER` | Bowxt 消费者名称，默认 `wechat-dot` |
 | `WECHAT_CHAT_ID` | 唯一允许处理的群数字 ID |
 | `WECHAT_SEND_ENABLED` | 默认 `false` 预览，经测试群授权后可设 `true` |

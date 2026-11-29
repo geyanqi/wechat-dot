@@ -29,6 +29,15 @@ class WorkerTest(unittest.TestCase):
         self.model = Mock()
         self.model.reply.return_value = "机器人回复"
 
+    def test_optional_gateway_token_is_sent_only_to_bowxt(self):
+        bowxt = Bowxt("https://gateway.example", "wechat-dot", proxy_token="proxy-secret")
+        self.assertEqual(bowxt.api.headers, {
+            "X-Bowxt-Agent": "wechat-dot", "Authorization": "Bearer proxy-secret",
+        })
+        self.assertEqual(OpenAI("model-secret", "gpt-4.1-mini").api.headers, {
+            "Authorization": "Bearer model-secret",
+        })
+
     @patch("wechat_dot.bot.time.sleep")
     def test_claim_reply_wait_for_send_and_ack_same_group(self, sleep):
         self.bowxt.api.request.side_effect = [incoming(), outgoing("pending"), outgoing("sent"), {}]

@@ -87,8 +87,11 @@ class Delivery:
 
 
 class Bowxt:
-    def __init__(self, base_url, consumer):
-        self.api = JSONClient("Bowxt", base_url, {"X-Bowxt-Agent": consumer})
+    def __init__(self, base_url, consumer, *, proxy_token=""):
+        headers = {"X-Bowxt-Agent": consumer}
+        if proxy_token:
+            headers["Authorization"] = f"Bearer {proxy_token}"
+        self.api = JSONClient("Bowxt", base_url, headers)
         self.consumer = consumer
         self.agent_path = f"/api/agents/{consumer}"
 
