@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!wechat_dot/
+!wechat_dot/**
+**/__pycache__/
+**/*.pyc
