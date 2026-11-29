@@ -1,0 +1,50 @@
+name: wechat-dot
+
+services:
+  bowxt:
+    platform: linux/amd64
+    build:
+      context: https://github.com/hzwzwzw/bowxt.git#7b61527cc0b3f75a1ea4447f30cc19f1d42de60b
+      args:
+        WECHAT_URL: https://github.com/trouter-ai/wechat-linux-versions/releases/download/v4.1.1.8/WeChatLinux_4.1.1.8_x86_64.deb
+        WECHAT_SHA256: c9765e87ee5133bf4bb50d585c1814fafd995e3fb0da62c5ed07259b43dada7b
+        WECHAT_VERSION: 4.1.1.8
+    environment:
+      BOWXT_MY_NAMES: ${BOWXT_MY_NAMES:-}
+      BOWXT_UIA_SENDER: "0"
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:6080:6080"
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - bowxt-home:/home/wechat
+    shm_size: 1gb
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL
+      - SETGID
+      - SETUID
+
+  wechat-dot:
+    build: .
+    depends_on:
+      bowxt:
+        condition: service_healthy
+    environment:
+      BOWXT_BASE_URL: http://bowxt:8787
+      BOWXT_CONSUMER: ${BOWXT_CONSUMER:-wechat-dot}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1-mini}
+      WECHAT_CHAT_ID: ${WECHAT_CHAT_ID:-}
+      WECHAT_SEND_ENABLED: ${WECHAT_SEND_ENABLED:-false}
+    restart: unless-stopped
+
+volumes:
+  bowxt-home:
